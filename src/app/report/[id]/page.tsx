@@ -1,4 +1,6 @@
 import { getReportById } from "@/lib/storage";
+import { fetchAllRssNews } from "@/lib/newsCollector";
+import { generateDailyReport } from "@/lib/reportGenerator";
 import { StoryCard } from "@/components/StoryCard";
 import { MarketCard } from "@/components/MarketCard";
 import Link from "next/link";
@@ -13,7 +15,13 @@ interface Props {
 
 export default async function ReportDetailPage({ params }: Props) {
   const resolvedParams = await params;
-  const report = getReportById(resolvedParams.id);
+  let report = getReportById(resolvedParams.id);
+
+  if (!report) {
+    // If opening a new serverless container, synthesize and persist
+    const news = await fetchAllRssNews();
+    report = await generateDailyReport(news);
+  }
 
   if (!report) {
     notFound();
